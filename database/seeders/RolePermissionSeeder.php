@@ -13,20 +13,28 @@ class RolePermissionSeeder extends Seeder
         // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Buat permissions (opsional, bisa juga langsung assign ke role)
-        Permission::create(['name' => 'manage orders']);
-        Permission::create(['name' => 'view reports']);
-        Permission::create(['name' => 'manage menu']);
-        Permission::create(['name' => 'manage staff']);
-        Permission::create(['name' => 'use points']);
+        // Daftar permission yang dibutuhkan
+        $permissions = [
+            'manage orders',
+            'view reports',
+            'manage menu',
+            'manage staff',
+            'use points',
+        ];
 
-        // Buat roles
-        $owner = Role::create(['name' => 'owner']);
-        $staff = Role::create(['name' => 'staff']);
-        $customer = Role::create(['name' => 'customer']);
+        // Buat permission satu per satu
+        foreach ($permissions as $perm) {
+            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
+        }
 
-        $owner->givePermissionTo(['manage orders', 'view reports', 'manage menu', 'manage staff']);
-        $staff->givePermissionTo(['manage orders']);
-        $customer->givePermissionTo(['use points']);
+        // Buat role dan assign permissions
+        $owner = Role::firstOrCreate(['name' => 'owner', 'guard_name' => 'web']);
+        $staff = Role::firstOrCreate(['name' => 'staff', 'guard_name' => 'web']);
+        $customer = Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
+
+        // Assign permissions ke role (gunakan syncPermissions agar tidak duplikat)
+        $owner->syncPermissions(Permission::whereIn('name', ['manage orders', 'view reports', 'manage menu', 'manage staff'])->get());
+        $staff->syncPermissions(Permission::where('name', 'manage orders')->get());
+        $customer->syncPermissions(Permission::where('name', 'use points')->get());
     }
 }

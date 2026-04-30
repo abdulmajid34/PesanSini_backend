@@ -5,10 +5,11 @@ namespace App\Models;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasRoles; // pastikan HasRoles sudah ada
+    use HasApiTokens, HasRoles, HasFactory; // pastikan HasRoles dan HasFactory sudah ada
 
     protected $fillable = [
         'name',
