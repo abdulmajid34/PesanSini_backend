@@ -2,31 +2,55 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasRoles; // pastikan HasRoles sudah ada
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'phone',
+        'points',
+        'is_guest',
+        'google_id'
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Relasi ke orders sebagai customer
      */
-    protected function casts(): array
+    public function orders()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasMany(Order::class, 'customer_id');
+    }
+
+    /**
+     * Relasi ke orders yang diproses oleh staff ini
+     */
+    public function processedOrders()
+    {
+        return $this->hasMany(Order::class, 'processed_by');
+    }
+
+    /**
+     * Relasi ke staff performance
+     */
+    public function performances()
+    {
+        return $this->hasMany(StaffPerformance::class, 'staff_id');
+    }
+
+    /**
+     * Relasi ke booking (jika member)
+     */
+    public function bookings()
+    {
+        return $this->hasMany(CustomerBooking::class);
     }
 }
